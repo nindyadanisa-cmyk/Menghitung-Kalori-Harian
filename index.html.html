@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BundaCare - Diary Gizi Lengkap</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        
+        :root {
+            --pink-utama: #ff80ab;
+            --pink-muda: #fce4ec;
+            --pink-tua: #c51162;
+            --biru-air: #2196f3;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--pink-muda);
+            margin: 0;
+            padding: 0;
+            color: #444;
+            overflow-x: hidden;
+        }
+
+        /* --- LAYAR SAMBUTAN --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .emoji-bunda {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: floating 3s ease-in-out infinite;
+            display: block;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .judul-welcome { color: var(--pink-tua); font-size: 32px; font-weight: 700; margin-bottom: 5px; }
+        .sub-welcome { font-size: 16px; color: #777; margin-bottom: 40px; }
+
+        .btn-mulai {
+            background: linear-gradient(135deg, #ff80ab, #f06292);
+            color: white; border: none; padding: 18px 50px;
+            border-radius: 50px; font-size: 18px; font-weight: 700;
+            cursor: pointer; box-shadow: 0 8px 15px rgba(255, 128, 171, 0.4);
+        }
+
+        /* --- CONTAINER UTAMA --- */
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: none; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        h1 { color: var(--pink-tua); text-align: center; margin-bottom: 5px; font-size: 24px; }
+        .deskripsi { text-align: center; font-size: 13px; color: #888; margin-bottom: 20px; }
+
+        .grid-atas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .box-kecil {
+            background: #fff9fa;
+            border: 1px solid #ffe1eb;
+            padding: 12px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .box-kecil h4 { margin: 0 0 8px 0; font-size: 12px; color: var(--pink-tua); }
+
+        .btn-air {
+            background: var(--biru-air);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .input-bb { width: 45px; padding: 6px; border-radius: 8px; border: 1px solid #ddd; font-size: 11px; text-align: center; }
+        .btn-cek-bb { background: var(--pink-utama); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; margin-top: 8px; cursor: pointer; font-weight: bold; }
+
+        .kartu-makan {
+            background: #fff;
+            border: 1.5px solid #fdf0f4;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .judul-makan {
+            font-weight: 700;
+            color: var(--pink-tua);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .baris-makanan { margin-bottom: 12px; border-bottom: 1px dashed #fce4ec; padding-bottom: 10px; }
+        .pilih-wrapper { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+        
+        select {
+            flex: 2;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            font-family: 'Quicksand';
+            font-size: 13px;
+            background: #fafafa;
+        }
+
+        .label-kalori {
+            flex: 1;
+            background: #fff0f5;
+            text-align: center;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 11px;
+            color: var(--pink-tua);
+            font-weight: 700;
+            border: 1px solid #ffc1e3;
+            min-width: 75px;
+        }
+
+        .custom-input-box {
+            display: none;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .custom-input-box input {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ffe1eb;
+            font-size: 12px;
+            font-family: 'Quicksand';
+            outline: none;
+        }
+
+        .btn-tambah-lauk {
+            background: var(--pink-utama);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-selesai {
+            background: linear-gradient(135deg, #ff80ab, #f06292);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 18px;
+            border-radius: 20px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(255, 128, 171, 0.3);
+        }
+
+        /* --- MODAL HASIL --- */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            overflow-y: auto;
+        }
+
+        .modal {
+            background: white;
+            width: 85%;
+            max-width: 380px;
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 30px;
+            text-align: center;
+        }
+
+        .progress-bg { background: #eee; border-radius: 10px; height: 15px; margin: 15px 0; overflow: hidden; }
+        .progress-isi { background: var(--pink-utama); height: 100%; width: 0%; transition: 1.5s ease-in-out; }
+
+        .box-edukasi {
+            background: #fff9fa;
+            border-left: 4px solid var(--pink-utama);
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+            font-size: 12px;
+            border-radius: 10px;
+        }
+
+        .quote-motivasi {
+            font-style: italic;
+            color: var(--pink-tua);
+            margin-top: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Layar Selamat Datang -->
+<div id="welcome-screen">
+    <div class="emoji-bunda">🤱🏻</div>
+    <div class="judul-welcome">BundaCare ❤️</div>
+    <div class="sub-welcome">Hitung kalori harian Bunda yuk,<br>biar si kecil makin sehat!</div>
+    <button class="btn-mulai" onclick="mulaiAplikasi()">Mulai Sekarang ✨</button>
+</div>
+
+<!-- Aplikasi Utama -->
+<div class="container" id="main-app">
+    <h1>BundaCare ❤️</h1>
+    <p class="deskripsi">Diary Gizi & Motivasi Ibu Menyusui</p>
+
+    <div class="grid-atas">
+        <div class="box-kecil">
+            <h4>💧 Minum Air</h4>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <button class="btn-air" onclick="ubahAir(-1)">-</button>
+                <b id="display-air" style="font-size: 20px;">0</b>
+                <button class="btn-air" onclick="ubahAir(1)">+</button>
+            </div>
+            <div style="font-size: 9px; margin-top: 5px;">Target: 12-13 Gelas</div>
+        </div>
+        <div class="box-kecil">
+            <h4>⚖️ Status Berat</h4>
+            <div style="display: flex; gap: 5px; justify-content: center;">
+                <input type="number" id="input-bb" class="input-bb" placeholder="kg">
+                <input type="number" id="input-tb" class="input-bb" placeholder="cm">
+            </div>
+            <button class="btn-cek-bb" onclick="hitungIMT()">Cek Status</button>
+            <div id="hasil-imt" style="font-size: 10px; margin-top: 6px; font-weight: bold; color: var(--pink-tua);"></div>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label style="font-size: 13px; font-weight: bold; color: #666;">Fase Menyusui:</label>
+        <select id="fase-user" style="width: 100%; margin-top: 8px;">
+            <option value="2480">0-6 Bulan (Target 2480 kkal)</option>
+            <option value="2550">6-12 Bulan (Target 2550 kkal)</option>
+        </select>
+    </div>
+
+    <div class="kartu-makan">
+        <div class="judul-makan"><span>☀️ Sarapan</span> <button class="btn-tambah-lauk" onclick="tambahBaris('list-sarapan')">+ Lauk</button></div>
+        <div id="list-sarapan"></div>
+    </div>
+
+    <div class="kartu-makan">
+        <div class="judul-makan"><span>🌈 Makan Siang</span> <button class="btn-tambah-lauk" onclick="tambahBaris('list-siang')">+ Lauk</button></div>
+        <div id="list-siang"></div>
+    </div>
+
+    <div class="kartu-makan">
+        <div class="judul-makan"><span>🌙 Makan Malam</span> <button class="btn-tambah-lauk" onclick="tambahBaris('list-malam')">+ Lauk</button></div>
+        <div id="list-malam"></div>
+    </div>
+
+    <div class="kartu-makan">
+        <div class="judul-makan"><span>🍪 Camilan</span> <button class="btn-tambah-lauk" onclick="tambahBaris('list-camilan')">+ Camilan</button></div>
+        <div id="list-camilan"></div>
+    </div>
+
+    <button class="btn-selesai" onclick="prosesHitung()">CEK HASIL AKHIR ✨</button>
+</div>
+
+<!-- Modal Hasil -->
+<div id="modal-container" class="overlay">
+    <div class="modal">
+        <h2 id="modal-judul" style="color:var(--pink-tua); margin:0; font-size: 20px;"></h2>
+        <p id="modal-kalori" style="font-size: 18px; font-weight: bold; margin: 10px 0;"></p>
+        <div class="progress-bg"><div id="modal-bar" class="progress-isi"></div></div>
+        <p id="modal-persen" style="font-size: 14px; font-weight: bold; color: var(--pink-tua);"></p>
+
+        <div class="box-edukasi">
+            <b>💡 Tahukah Bunda?</b><br>
+            <span id="teks-edukasi"></span>
+        </div>
+        
+        <div class="quote-motivasi" id="teks-quote"></div>
+
+        <button onclick="tutupModal()" style="margin-top: 20px; background: var(--pink-tua); color: white; border: none; padding: 12px 40px; border-radius: 20px; cursor: pointer; font-weight: bold;">LANJUTKAN HEBATMU!</button>
+    </div>
+</div>
+
+<script>
+    function mulaiAplikasi() {
+        const welcome = document.getElementById('welcome-screen');
+        const main = document.getElementById('main-app');
+        welcome.style.transform = 'translateY(-100%)';
+        setTimeout(() => {
+            welcome.style.display = 'none';
+            main.style.display = 'block';
+        }, 600);
+    }
+
+    const menuLengkap = `
+        <option value="0">-- Pilih Menu --</option>
+        <option value="custom">✨ Lainnya (Isi Sendiri)</option>
+        <optgroup label="🍚 Sumber Karbohidrat">
+            <option value="175">Nasi Putih (1 piring)</option>
+            <option value="175">Mie Kering (1 gelas)</option>
+            <option value="175">Kentang (2 buah sedang)</option>
+            <option value="175">Roti Putih (3 iris)</option>
+            <option value="175">Singkong (1 potong)</option>
+            <option value="175">Ubi Jalar (1 biji sedang)</option>
+        </optgroup>
+        <optgroup label="🍗 Lauk Hewani">
+            <option value="75">Telur Ayam (1 butir)</option>
+            <option value="50">Ikan Segar (1 potong)</option>
+            <option value="75">Ayam (1 potong sedang)</option>
+            <option value="75">Daging Sapi (1 potong)</option>
+            <option value="50">Udang (5 ekor)</option>
+            <option value="150">Hati Ayam (1 buah)</option>
+        </optgroup>
+        <optgroup label="🌱 Lauk Nabati">
+            <option value="80">Tempe (2 potong)</option>
+            <option value="80">Tahu (2 potong)</option>
+            <option value="80">Kacang Hijau (2 sdm)</option>
+        </optgroup>
+        <optgroup label="🥗 Sayur-sayuran">
+            <option value="25">Sayur Bayam/Kangkung (1 mngk)</option>
+            <option value="25">Sayur Wortel/Buncis (1 mngk)</option>
+            <option value="50">Daun Kelor (1 mangkuk)</option>
+        </optgroup>
+        <optgroup label="🍎 Buah-buahan">
+            <option value="50">Pisang (1 buah)</option>
+            <option value="50">Pepaya (1 potong besar)</option>
+            <option value="50">Jeruk (2 buah)</option>
+            <option value="50">Alpukat (1/2 buah)</option>
+        </optgroup>
+    `;
+
+    const edukasiList = [
+        "Protein hewani seperti ikan dan telur sangat penting untuk kualitas ASI dan kecerdasan otak si kecil.",
+        "Daun kelor dan bayam mengandung zat besi tinggi untuk mencegah Bunda merasa lemas dan pusing.",
+        "Cairan yang cukup (minimal 12 gelas) adalah kunci utama lancarnya produksi ASI.",
+        "Lemak sehat dari alpukat atau ikan membantu perkembangan sistem saraf bayi Bunda.",
+        "Istirahat yang cukup sama pentingnya dengan nutrisi untuk menjaga kestabilan hormon menyusui."
+    ];
+
+    const quoteList = [
+        "\"Bunda adalah pahlawan pertama bagi si kecil. Sehatnya Bunda, bahagianya buah hati.\"",
+        "\"Setiap tetes ASI Bunda adalah cinta yang tak ternilai harganya.\"",
+        "\"Jangan lupa bahagia ya Bunda, karena Bunda yang bahagia menghasilkan ASI yang berkualitas.\"",
+        "\"Bunda hebat sudah berusaha memberikan yang terbaik hari ini!\"",
+        "\"Menyusui adalah perjalanan cinta, nikmati setiap prosesnya dengan senyuman.\""
+    ];
+
+    let air = 0;
+    function ubahAir(n) { air = Math.max(0, air + n); document.getElementById('display-air').innerText = air; }
+
+    function hitungIMT() {
+        const bb = parseFloat(document.getElementById('input-bb').value);
+        const tb = parseFloat(document.getElementById('input-tb').value) / 100;
+        const res = document.getElementById('hasil-imt');
+        if (bb && tb) {
+            const imt = (bb / (tb * tb)).toFixed(1);
+            let status = imt < 18.5 ? "Kurus" : imt < 25 ? "Normal" : "Berlebih";
+            res.innerText = `IMT: ${imt} (${status})`;
+        } else alert("Isi BB dan TB dulu ya Bunda!");
+    }
+
+    function tambahBaris(id) {
+        const parent = document.getElementById(id);
+        const div = document.createElement('div');
+        div.className = 'baris-makanan';
+        div.innerHTML = `
+            <div class="pilih-wrapper">
+                <select class="sel-menu" onchange="aksiPilih(this)">${menuLengkap}</select>
+                <div class="label-kalori">0 kkal</div>
+            </div>
+            <div class="custom-input-box">
+                <input type="text" placeholder="Nama makanan..." style="flex:2">
+                <input type="number" placeholder="kkal" style="flex:1" oninput="isiManual(this)">
+            </div>
+        `;
+        parent.appendChild(div);
+    }
+
+    function aksiPilih(s) {
+        const row = s.closest('.baris-makanan');
+        const custom = row.querySelector('.custom-input-box');
+        const tag = row.querySelector('.label-kalori');
+        if (s.value === "custom") {
+            custom.style.display = "flex";
+            tag.innerText = "0 kkal";
+            s.setAttribute('data-val', '0');
+        } else {
+            custom.style.display = "none";
+            tag.innerText = s.value + " kkal";
+            s.setAttribute('data-val', s.value);
+        }
+    }
+
+    function isiManual(i) {
+        const row = i.closest('.baris-makanan');
+        const tag = row.querySelector('.label-kalori');
+        const sel = row.querySelector('.sel-menu');
+        tag.innerText = (i.value || 0) + " kkal";
+        sel.setAttribute('data-val', i.value || 0);
+    }
+
+    function prosesHitung() {
+        let total = 0;
+        document.querySelectorAll('.sel-menu').forEach(s => total += parseInt(s.getAttribute('data-val') || 0));
+        const target = parseInt(document.getElementById('fase-user').value);
+        const persen = Math.round((total / target) * 100);
+        
+        document.getElementById('modal-judul').innerText = persen < 85 ? "Semangat Makannya Bunda! 💪" : "Wah, Nutrisi Terpenuhi! ✨";
+        document.getElementById('modal-kalori').innerText = `${total} / ${target} kkal`;
+        document.getElementById('modal-persen').innerText = `${persen}% Target Harian`;
+        document.getElementById('modal-bar').style.width = Math.min(100, persen) + "%";
+        document.getElementById('teks-edukasi').innerText = edukasiList[Math.floor(Math.random() * edukasiList.length)];
+        document.getElementById('teks-quote').innerText = quoteList[Math.floor(Math.random() * quoteList.length)];
+
+        document.getElementById('modal-container').style.display = 'block';
+    }
+
+    function tutupModal() { document.getElementById('modal-container').style.display = 'none'; }
+
+    window.onload = () => { 
+        ['list-sarapan', 'list-siang', 'list-malam', 'list-camilan'].forEach(tambahBaris); 
+    };
+</script>
+</body>
+</html>
